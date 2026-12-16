@@ -1,9 +1,23 @@
 import { site } from "@/lib/site";
 
-function PayButton({ label = "Lancer ma promo" }: { label?: string }) {
+// Offre Pro : paiement Stripe
+const pro = {
+  name: "Pro",
+  price: "20 €",
+  period: "/ mois",
+  payUrl: "https://buy.stripe.com/test_4gM00c4JZ1vXcRo53P2Ji00",
+  items: [
+    "Ton projet mis en avant 3 fois par semaine",
+    "TikTok, Instagram, YouTube et Discord",
+    "Vidéos sur mesure + mise en avant prioritaire",
+    "Bilan chaque mois pour suivre tes résultats",
+  ],
+};
+
+function PayButton({ label = "Lancer ma promo", href = "#offres" }: { label?: string; href?: string }) {
   return (
     <a
-      href={site.payUrl}
+      href={href}
       className="flex w-full sm:inline-flex sm:w-auto items-center justify-center gap-3 rounded-xl bg-acid px-7 py-4 text-lg font-bold text-ink active:scale-[0.98] transition-transform"
     >
       {label} <span aria-hidden>→</span>
@@ -33,7 +47,7 @@ export default function Home() {
         </h1>
         <p className="mt-6 max-w-xl text-lg text-mute">{site.description}</p>
         <div className="mt-8"><PayButton /></div>
-        <p className="mt-3 text-sm text-mute">{site.offer.price} {site.offer.period} · sans engagement</p>
+        <p className="mt-3 text-sm text-mute">Dès {site.offer.price} {site.offer.period} · sans engagement</p>
       </section>
 
       {/* La douleur */}
@@ -66,23 +80,39 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Offre */}
-      <section id="offre" className="mx-auto max-w-5xl px-5 pb-6">
-        <div className="rounded-3xl border-2 border-acid p-6 sm:p-10 sm:flex sm:items-end sm:justify-between sm:gap-10">
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-widest text-acid">Offre {site.offer.name}</p>
-            <p className="mt-2 font-display text-5xl">
-              {site.offer.price}<span className="text-xl text-mute"> {site.offer.period}</span>
-            </p>
-            <ul className="mt-6 space-y-3">
-              {site.offer.items.map((i) => (
-                <li key={i} className="flex gap-3"><span className="text-acid font-bold">✓</span>{i}</li>
-              ))}
-            </ul>
-          </div>
-          <div className="mt-8 sm:mt-0 sm:w-64"><PayButton label="Je me lance" /></div>
+      {/* Offres */}
+      <section id="offres" className="mx-auto max-w-5xl px-5 pb-6 scroll-mt-6">
+        <h2 className="font-display text-3xl sm:text-4xl">Choisis ta formule</h2>
+        <div className="mt-8 grid gap-4 sm:grid-cols-2">
+          {[
+            { ...site.offer, payUrl: site.payUrl, highlight: false, cta: "Je prends Standard" },
+            { ...pro, highlight: true, cta: "Je passe en Pro" },
+          ].map((o) => (
+            <div
+              key={o.name}
+              className={`flex flex-col rounded-3xl p-6 sm:p-8 ${o.highlight ? "border-2 border-acid" : "border border-line"}`}
+            >
+              <div className="flex min-h-7 items-center justify-between gap-3">
+                <p className={`text-sm font-semibold uppercase tracking-widest ${o.highlight ? "text-acid" : "text-mute"}`}>
+                  Offre {o.name}
+                </p>
+                {o.highlight && (
+                  <span className="rounded-full bg-acid px-3 py-1 text-xs font-bold text-ink">Le plus complet</span>
+                )}
+              </div>
+              <p className="mt-2 font-display text-5xl">
+                {o.price}<span className="text-xl text-mute"> {o.period}</span>
+              </p>
+              <ul className="mt-6 mb-8 space-y-3">
+                {o.items.map((i) => (
+                  <li key={i} className="flex gap-3"><span className="text-acid font-bold">✓</span>{i}</li>
+                ))}
+              </ul>
+              <div className="mt-auto"><PayButton label={o.cta} href={o.payUrl} /></div>
+            </div>
+          ))}
         </div>
-        <p className="mt-3 text-center text-sm text-mute">Paiement sécurisé par Whop. Tu peux arrêter à tout moment.</p>
+        <p className="mt-3 text-center text-sm text-mute">Paiement sécurisé. Sans engagement, tu peux arrêter à tout moment.</p>
       </section>
     </>
   );
